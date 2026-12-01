@@ -16,9 +16,13 @@ backend/private_uploads/
 
 # Environment secrets
 .env
+.env.local
 backend/.env
+backend/.env.local
 frontend/.env
+frontend/.env.local
 *.local
 
 # OS / Editor
 .DS_Store
+.neon

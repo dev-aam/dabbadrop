@@ -1,5 +1,6 @@
 from pathlib import Path
 from typing import Literal, Optional
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -13,6 +14,7 @@ class Settings(BaseSettings):
 
     # Database (SQLite local default; swap to postgresql+asyncpg://... for Postgres)
     DATABASE_URL: str = "sqlite+aiosqlite:///./dabbadrop.db"
+    DATABASE_URL_UNPOOLED: Optional[str] = None
     DB_POOL_SIZE: int = 10
     DB_MAX_OVERFLOW: int = 20
     DB_POOL_RECYCLE_SECONDS: int = 1800
@@ -31,16 +33,32 @@ class Settings(BaseSettings):
     OTP_TTL_SECONDS: int = 300
     OTP_MAX_ATTEMPTS: int = 5
 
-    @field_validator("DATABASE_URL")
+    @field_validator("DATABASE_URL", "DATABASE_URL_UNPOOLED")
     @classmethod
-    def normalize_postgres_url(cls, v: str) -> str:
+    def normalize_postgres_url(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
         url = v.strip()
+        if not url:
+            return None
         if url.startswith("postgres://"):
             url = "postgresql+asyncpg://" + url[len("postgres://"):]
         elif url.startswith("postgresql://"):
             url = "postgresql+asyncpg://" + url[len("postgresql://"):]
-        if "asyncpg" in url and "sslmode=" in url:
-            url = url.replace("sslmode=", "ssl=")
+
+        if "asyncpg" in url:
+            parts = urlsplit(url)
+            new_query = []
+            for k, val in parse_qsl(parts.query, keep_blank_values=True):
+                if k == "channel_binding":
+                    continue
+                if k == "sslmode":
+                    new_query.append(("ssl", val))
+                else:
+                    new_query.append((k, val))
+            url = urlunsplit(
+                (parts.scheme, parts.netloc, parts.path, urlencode(new_query), parts.fragment)
+            )
         return url
 
     # External Notification / OTP Providers (optional; dev falls back to structured log)

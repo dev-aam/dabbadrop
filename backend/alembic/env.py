@@ -21,7 +21,7 @@ from src.notifications.models import Notification  # noqa: F401
 from src.donations.models import ThaliDonation, WebhookEvent  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL_UNPOOLED or settings.DATABASE_URL)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
