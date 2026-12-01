@@ -1,0 +1,24 @@
+# Python & virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node & Vite
+node_modules/
+frontend/dist/
+
+# Local SQLite databases & uploads
+backend/dabbadrop.db*
+backend/*.db*
+backend/uploads/
+backend/private_uploads/
+
+# Environment secrets
+.env
+backend/.env
+frontend/.env
+*.local
+
+# OS / Editor
+.DS_Store

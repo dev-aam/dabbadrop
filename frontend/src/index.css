@@ -1,0 +1,141 @@
+@import 'leaflet/dist/leaflet.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ivory: #FAF8F5;
+  --paper: #FFFFFF;
+  --sand: #F2EDE4;
+  --ink: #1A1D1A;
+  --muted: #5C615C;
+  --coriander: #1F6E43;
+  --haldi: #E59A1A;
+  --sindoor: #C84B31;
+  --steel-light: #E4E7EB;
+  --steel-dark: #9AA0A6;
+  --border: rgba(26, 29, 26, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--ivory);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.card-surface {
+  background-color: var(--paper);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+}
+
+.sand-surface {
+  background-color: var(--sand);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+}
+
+/* Brushed Stainless-Steel Tiffin Tiers */
+.steel-tier {
+  background: linear-gradient(135deg, #F4F6F8 0%, #E4E7EB 48%, #F8F9FA 78%, #D0D5DC 100%);
+  border: 1.5px solid rgba(26, 29, 26, 0.22);
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.steel-tier.active {
+  transform: translateX(6px);
+  border-color: var(--haldi);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F2EDE4 100%);
+}
+
+/* Authentic FSSAI Veg & Non-Veg Symbols */
+.fssai-veg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--coriander);
+  border-radius: 3px;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+.fssai-veg::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--coriander);
+}
+
+.fssai-nonveg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--sindoor);
+  border-radius: 3px;
+  background: #FFFFFF;
+  flex-shrink: 0;
+}
+.fssai-nonveg::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 4.5px solid transparent;
+  border-right: 4.5px solid transparent;
+  border-bottom: 8px solid var(--sindoor);
+}
+
+/* Slide-over drawer */
+.drawer-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.drawer-panel {
+  transform: translateX(100%);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.drawer-backdrop.open .drawer-panel {
+  transform: translateX(0);
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1.5px solid var(--ink);
+  box-shadow: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--haldi);
+  outline-offset: 2px;
+}

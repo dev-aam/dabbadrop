@@ -1,0 +1,100 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dabbadrop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dabbadrop
+      POSTGRES_PASSWORD: dabbadrop_dev_password
+      POSTGRES_DB: dabbadrop
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dabbadrop -d dabbadrop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: dabbadrop-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: dabbadrop-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: dabbadrop
+      MINIO_ROOT_PASSWORD: dabbadrop_minio_secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dabbadrop-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://dabbadrop:dabbadrop_dev_password@postgres:5432/dabbadrop
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_BACKEND: s3
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_BUCKET: dabbadrop-media
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: dabbadrop
+      S3_SECRET_ACCESS_KEY: dabbadrop_minio_secret
+      MEDIA_CDN_BASE_URL: http://localhost:9000/dabbadrop-media
+      JWT_SECRET_KEY: change-this-in-production-to-a-32-byte-secret
+      CORS_ORIGINS: '["http://localhost:5173","http://127.0.0.1:5173"]'
+    ports:
+      - "8000:8000"
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dabbadrop-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["arq", "src.worker.WorkerSettings"]
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://dabbadrop:dabbadrop_dev_password@postgres:5432/dabbadrop
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_BACKEND: s3
+      S3_ENDPOINT_URL: http://minio:9000
+      S3_BUCKET: dabbadrop-media
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY_ID: dabbadrop
+      S3_SECRET_ACCESS_KEY: dabbadrop_minio_secret
+      MEDIA_CDN_BASE_URL: http://localhost:9000/dabbadrop-media
+      JWT_SECRET_KEY: change-this-in-production-to-a-32-byte-secret
+
+volumes:
+  pgdata:
+  miniodata:
